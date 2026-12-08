@@ -82,8 +82,8 @@ jobs:
     timeout-minutes: 90
     name: Build ${{ matrix.target }}
     needs: test
-    # Guard: self-hosted runners only execute on trusted events (tag push,
-    # workflow_dispatch). Fork PRs must never dispatch jobs to self-hosted.
+    # Guard: release builds run on tag pushes and workflow_dispatch, not on
+    # pull requests.
     if: github.event_name != 'pull_request'
     strategy:
       matrix:
@@ -93,32 +93,18 @@ jobs:
           - target: aarch64-unknown-linux-gnu
             os: ubuntu-latest
           - target: x86_64-apple-darwin
-            os: [self-hosted, macOS, ARM64]
+            os: macos-latest
           - target: aarch64-apple-darwin
-            os: [self-hosted, macOS, ARM64]
+            os: macos-latest
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
-        if: runner.name != 'mac-mini-ext4-private' || runner.os != 'macOS'
         with:
           toolchain: 1.100.0
           components: rustfmt, clippy
           targets: ${{ matrix.target }}
-
-      - name: Verify the preinstalled Mac toolchain
-        if: runner.name == 'mac-mini-ext4-private' && runner.os == 'macOS'
-        shell: bash
-        env:
-          RUST_TARGET: ${{ matrix.target }}
-        run: |
-          set -euo pipefail
-          test "$(rustc --version | awk '{print $2}')" = 1.100.0
-          cargo --version
-          cargo fmt --version
-          cargo clippy --version
-          rustup target list --installed | grep -Fx "$RUST_TARGET"
 
       - name: Install cross-compilation tools
         if: matrix.target == 'aarch64-unknown-linux-gnu'
