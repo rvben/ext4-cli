@@ -119,7 +119,7 @@ jobs:
         shell: bash
         run: |
           uv venv "${RUNNER_TEMP}/build-venv"
-          uv pip install --python "${RUNNER_TEMP}/build-venv/bin/python" maturin ziglang
+          uv pip install --python "${RUNNER_TEMP}/build-venv/bin/python" maturin==1.14.1 ziglang==0.17.1
           echo "${RUNNER_TEMP}/build-venv/bin" >> "$GITHUB_PATH"
 
       - name: Build wheel
@@ -173,7 +173,7 @@ jobs:
         shell: bash
         run: |
           uv venv "${RUNNER_TEMP}/build-venv"
-          uv pip install --python "${RUNNER_TEMP}/build-venv/bin/python" maturin
+          uv pip install --python "${RUNNER_TEMP}/build-venv/bin/python" maturin==1.14.1
           echo "${RUNNER_TEMP}/build-venv/bin" >> "$GITHUB_PATH"
 
       - name: Build sdist
@@ -237,7 +237,7 @@ jobs:
           echo "DRY RUN: Would upload to PyPI:"
           find /tmp/artifacts/build-*/target/wheels -name "*.whl" -type f | sort
           find /tmp/artifacts/sdist -name "*.tar.gz" -type f | sort
-          uv tool run twine check /tmp/artifacts/build-*/target/wheels/*.whl /tmp/artifacts/sdist/*.tar.gz
+          uv tool run --from twine==7.0.0 twine check /tmp/artifacts/build-*/target/wheels/*.whl /tmp/artifacts/sdist/*.tar.gz
 
       - name: Skip PyPI publishing
         if: ${{ inputs.skip_pypi == true }}
