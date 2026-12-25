@@ -1,4 +1,4 @@
-.PHONY: build test lint msrv fixtures check clean install release-patch release-minor release-major
+.PHONY: build test lint msrv coverage ci-tools fixtures check clean install release-patch release-minor release-major
 
 build:
 	cargo build
@@ -19,6 +19,11 @@ msrv:
 fixtures:
 	bash tests/create_fixtures.sh
 
+# Coverage report (cobertura.xml) for Codecov; needs cargo-tarpaulin and the
+# fixtures.
+coverage:
+	cargo tarpaulin --out xml
+
 check: lint fixtures test
 
 clean:
@@ -36,3 +41,11 @@ release-minor:
 
 release-major:
 	vership bump major
+
+# Runner setup for the dependency-update job: the toolchain rust-toolchain.toml
+# pins, as the default, and the cargo-nextest version .mise.toml pins.
+TOOLCHAIN := $(shell sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)
+ci-tools:
+	rustup toolchain install $(TOOLCHAIN) --profile minimal --component clippy,rustfmt
+	rustup default $(TOOLCHAIN)
+	cargo install cargo-nextest --version 0.9.143 --locked
