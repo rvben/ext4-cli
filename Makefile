@@ -1,4 +1,4 @@
-.PHONY: build test lint fixtures check clean install release-patch release-minor release-major
+.PHONY: build test lint msrv fixtures check clean install release-patch release-minor release-major
 
 build:
 	cargo build
@@ -9,6 +9,12 @@ test:
 lint:
 	cargo fmt --check
 	cargo clippy --all-targets -- -D warnings
+
+# The rust-version Cargo.toml declares, checked with that exact toolchain.
+MSRV := $(shell sed -n 's/^rust-version *= *"\(.*\)"/\1/p' Cargo.toml)
+
+msrv:
+	cargo +$(MSRV) check --locked --all-targets
 
 fixtures:
 	bash tests/create_fixtures.sh
